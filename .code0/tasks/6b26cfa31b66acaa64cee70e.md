@@ -6,8 +6,8 @@ Repositories: shalini-majumdar/friggacloudproject
 ## Tasks
 
 - [x] Add User model
-- [ ] Add Product model
-- [ ] Add Cart model
+- [x] Add Product model
+- [x] Add Cart model
 - [ ] Add CartItem model
 - [ ] Add Order model
 - [ ] Add Activity model
