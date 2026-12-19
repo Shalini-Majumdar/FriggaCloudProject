@@ -6,6 +6,7 @@ import { Message } from '../models/Message.js';
 import { Activity } from '../models/Activity.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import { withVersionedCartMutation } from './cartConcurrency.js';
 
 export async function getCartForMember(cartId, userId) {
   const cart = await Cart.findById(cartId);
@@ -22,19 +23,31 @@ export function isOwner(cart, userId) {
 }
 
 export async function createCart({ ownerId, name, description }) {
-  const cart = await Cart.create({
-    name,
-    description,
-    ownerId,
-    members: [{ userId: ownerId, role: 'owner' }],
-  });
+  const session = await mongoose.startSession();
+  let cart;
 
-  await Activity.create({
-    cartId: cart._id,
-    actorId: ownerId,
-    type: 'cart_created',
-    details: { name },
-  });
+  try {
+    await session.withTransaction(async () => {
+      [cart] = await Cart.create(
+        [
+          {
+            name,
+            description,
+            ownerId,
+            members: [{ userId: ownerId, role: 'owner' }],
+          },
+        ],
+        { session }
+      );
+
+      await Activity.create(
+        [{ cartId: cart._id, actorId: ownerId, type: 'cart_created', details: { name } }],
+        { session }
+      );
+    });
+  } finally {
+    await session.endSession();
+  }
 
   return cart;
 }
@@ -122,31 +135,6 @@ export async function listMyCarts(userId) {
   ]);
 }
 
-async function runCartMutation(cart, filter, update) {
-  const session = await mongoose.startSession();
-  let result;
-
-  try {
-    await session.withTransaction(async () => {
-      const updated = await Cart.findOneAndUpdate(filter, update.cartUpdate, {
-        new: true,
-        session,
-      });
-
-      if (!updated) {
-        throw new AppError(409, 'CART_VERSION_CONFLICT', 'Cart has changed since you last loaded it');
-      }
-
-      await Activity.create([update.activity(updated)], { session });
-      result = updated;
-    });
-  } finally {
-    await session.endSession();
-  }
-
-  return result;
-}
-
 export async function renameCart(cart, userId, { name, description, expectedVersion }) {
   if (!isOwner(cart, userId)) {
     throw new AppError(403, 'FORBIDDEN', 'Only the owner can rename this cart');
@@ -156,19 +144,20 @@ export async function renameCart(cart, userId, { name, description, expectedVers
   if (name !== undefined) set.name = name;
   if (description !== undefined) set.description = description;
 
-  return runCartMutation(
-    cart,
-    { _id: cart._id, version: expectedVersion },
-    {
-      cartUpdate: { $set: set, $inc: { version: 1 } },
-      activity: () => ({
-        cartId: cart._id,
-        actorId: userId,
-        type: 'cart_renamed',
-        details: set,
-      }),
-    }
-  );
+  return withVersionedCartMutation(cart, expectedVersion, async ({ session, cart: updatedCart }) => {
+    const result = await Cart.findOneAndUpdate(
+      { _id: cart._id },
+      { $set: set },
+      { new: true, session }
+    );
+
+    await Activity.create(
+      [{ cartId: cart._id, actorId: userId, type: 'cart_renamed', details: set }],
+      { session }
+    );
+
+    return result ?? updatedCart;
+  });
 }
 
 export async function addMember(cart, userId, { email, expectedVersion }) {
@@ -186,22 +175,24 @@ export async function addMember(cart, userId, { email, expectedVersion }) {
     throw new AppError(409, 'MEMBER_EXISTS', 'User is already a member of this cart');
   }
 
-  return runCartMutation(
-    cart,
-    { _id: cart._id, version: expectedVersion, 'members.userId': { $ne: user._id } },
-    {
-      cartUpdate: {
-        $push: { members: { userId: user._id, role: 'member' } },
-        $inc: { version: 1 },
-      },
-      activity: () => ({
-        cartId: cart._id,
-        actorId: userId,
-        type: 'member_added',
-        details: { userId: user._id, email },
-      }),
+  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+    const updated = await Cart.findOneAndUpdate(
+      { _id: cart._id, 'members.userId': { $ne: user._id } },
+      { $push: { members: { userId: user._id, role: 'member' } } },
+      { new: true, session }
+    );
+
+    if (!updated) {
+      throw new AppError(409, 'MEMBER_EXISTS', 'User is already a member of this cart');
     }
-  );
+
+    await Activity.create(
+      [{ cartId: cart._id, actorId: userId, type: 'member_added', details: { userId: user._id, email } }],
+      { session }
+    );
+
+    return updated;
+  });
 }
 
 export async function removeMember(cart, userId, targetUserId, { expectedVersion }) {
@@ -221,19 +212,20 @@ export async function removeMember(cart, userId, targetUserId, { expectedVersion
     throw new AppError(404, 'NOT_FOUND', 'That user is not a member of this cart');
   }
 
-  return runCartMutation(
-    cart,
-    { _id: cart._id, version: expectedVersion },
-    {
-      cartUpdate: { $pull: { members: { userId: targetUserId } }, $inc: { version: 1 } },
-      activity: () => ({
-        cartId: cart._id,
-        actorId: userId,
-        type: 'member_removed',
-        details: { userId: targetUserId },
-      }),
-    }
-  );
+  return withVersionedCartMutation(cart, expectedVersion, async ({ session, cart: updatedCart }) => {
+    const result = await Cart.findOneAndUpdate(
+      { _id: cart._id },
+      { $pull: { members: { userId: targetUserId } } },
+      { new: true, session }
+    );
+
+    await Activity.create(
+      [{ cartId: cart._id, actorId: userId, type: 'member_removed', details: { userId: targetUserId } }],
+      { session }
+    );
+
+    return result ?? updatedCart;
+  });
 }
 
 export async function deleteCart(cart, userId) {
@@ -241,19 +233,23 @@ export async function deleteCart(cart, userId) {
     throw new AppError(403, 'FORBIDDEN', 'Only the owner can delete this cart');
   }
 
-  if (cart.status !== 'open') {
-    throw new AppError(409, 'CART_LOCKED', 'Cart cannot be deleted while checkout is in progress');
-  }
-
   const session = await mongoose.startSession();
 
   try {
     await session.withTransaction(async () => {
+      const { deletedCount } = await Cart.deleteOne(
+        { _id: cart._id, status: 'open' },
+        { session }
+      );
+
+      if (deletedCount === 0) {
+        throw new AppError(409, 'CART_LOCKED', 'Cart cannot be deleted while checkout is in progress');
+      }
+
       await CartItem.deleteMany({ cartId: cart._id }, { session });
       await Proposal.deleteMany({ cartId: cart._id }, { session });
       await Message.deleteMany({ cartId: cart._id }, { session });
       await Activity.deleteMany({ cartId: cart._id }, { session });
-      await Cart.deleteOne({ _id: cart._id }, { session });
     });
   } finally {
     await session.endSession();
