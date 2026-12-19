@@ -14,7 +14,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add Proposal model
 - [x] Add Message model
 - [x] Add seed.js and npm script
-- [ ] Add shared mongodb-memory-server test helper
+- [x] Add shared mongodb-memory-server test helper
 - [ ] Add model and seed tests
 
 ---
