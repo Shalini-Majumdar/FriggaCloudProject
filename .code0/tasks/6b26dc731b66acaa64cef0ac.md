@@ -12,7 +12,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add auth.service.js
 - [x] Add requireAuth middleware
 - [x] Add configurable in-memory rate limiter
-- [ ] Add auth controller, routes, and createApp(rateLimit) option
+- [x] Add auth controller, routes, and createApp(rateLimit) option
 - [ ] Add auth route tests
 - [ ] Add rate limiter test
 
