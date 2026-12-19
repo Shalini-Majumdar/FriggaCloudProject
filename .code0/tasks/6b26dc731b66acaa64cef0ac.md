@@ -6,8 +6,8 @@ Repositories: shalini-majumdar/friggacloudproject
 ## Tasks
 
 - [x] Add auth validators
-- [ ] Add generic validate middleware
-- [ ] Add Vitest setup file and config
+- [x] Add generic validate middleware
+- [x] Add Vitest setup file and config
 - [ ] Add JWT utility
 - [ ] Add auth.service.js
 - [ ] Add requireAuth middleware
