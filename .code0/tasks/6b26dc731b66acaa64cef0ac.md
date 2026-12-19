@@ -14,7 +14,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add configurable in-memory rate limiter
 - [x] Add auth controller, routes, and createApp(rateLimit) option
 - [x] Add auth route tests
-- [ ] Add rate limiter test
+- [x] Add rate limiter test
 
 ---
 
