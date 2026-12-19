@@ -9,7 +9,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add Product model
 - [x] Add Cart model
 - [x] Add CartItem model
-- [ ] Add Order model
+- [x] Add Order model
 - [ ] Add Activity model
 - [ ] Add Proposal model
 - [ ] Add Message model
