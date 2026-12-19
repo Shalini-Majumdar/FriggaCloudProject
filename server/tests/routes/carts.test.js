@@ -79,6 +79,12 @@ describe('cart routes', () => {
         pricePaise: 5000,
         stock: 10,
       });
+      const pendingProduct = await Product.create({
+        name: 'Beans',
+        category: 'pantry',
+        pricePaise: 3000,
+        stock: 10,
+      });
 
       await CartItem.create({
         cartId,
@@ -89,7 +95,7 @@ describe('cart routes', () => {
       });
       await CartItem.create({
         cartId,
-        productId: product._id,
+        productId: pendingProduct._id,
         addedBy: user1.user._id,
         quantity: 1,
         status: 'pending',
