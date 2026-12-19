@@ -1,0 +1,71 @@
+@base = http://localhost:4000/api
+
+### Expected: 201 Created, body has data.user (no passwordHash) and data.token
+# @name register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "ada.http@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Expected: 409 Conflict, error.code = EMAIL_TAKEN
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "ada.http@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Expected: 400 Bad Request, error.code = VALIDATION_ERROR, error.details present
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "someone-else.http@example.com",
+  "password": "short"
+}
+
+### Expected: 200 OK, body has data.token
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ada.http@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Expected: 401 Unauthorized, error.code = INVALID_CREDENTIALS
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ada.http@example.com",
+  "password": "wrong-password"
+}
+
+### Expected: 401 Unauthorized, error.code = INVALID_CREDENTIALS, body identical to the previous request's
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody.http@example.com",
+  "password": "wrong-password"
+}
+
+### Expected: 200 OK, body has data.user (no passwordHash)
+GET {{base}}/auth/me
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### Expected: 401 Unauthorized, error.code = UNAUTHENTICATED (no Authorization header sent)
+GET {{base}}/auth/me
+
+### Expected: 401 Unauthorized, error.code = UNAUTHENTICATED (signature doesn't match the server's secret)
+GET {{base}}/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0YW1wZXJlZCJ9.tampered-signature-value
