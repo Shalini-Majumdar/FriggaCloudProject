@@ -5,6 +5,7 @@ import healthRoutes from './routes/health.routes.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import productsRoutes from './routes/products.routes.js';
 import { createCartRoutes } from './routes/carts.routes.js';
+import { createCartItemsRoutes } from './routes/cartItems.routes.js';
 import { createRateLimiter, noRateLimit } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
@@ -21,6 +22,7 @@ export function createApp({ clientOrigin, rateLimit = false }) {
   app.use('/api', createAuthRoutes({ rateLimiter }));
   app.use('/api', productsRoutes);
   app.use('/api', createCartRoutes());
+  app.use('/api', createCartItemsRoutes());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
