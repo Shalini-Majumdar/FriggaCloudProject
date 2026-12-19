@@ -11,7 +11,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add CartItem model
 - [x] Add Order model
 - [x] Add Activity model
-- [ ] Add Proposal model
+- [x] Add Proposal model
 - [ ] Add Message model
 - [ ] Add seed.js and npm script
 - [ ] Add shared mongodb-memory-server test helper
