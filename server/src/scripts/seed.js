@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { pathToFileURL } from 'node:url';
 import { loadEnv } from '../config/env.js';
 import { Product } from '../models/Product.js';
 
@@ -90,13 +91,14 @@ async function run() {
 
   try {
     const count = await seedProducts();
-    console.log(`Seeded ${count} products.`);
+    console.log(`Seeded ${count} products into database "${mongoose.connection.name}".`);
   } finally {
     await mongoose.disconnect();
   }
 }
 
-const isDirectRun = import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}`;
+const isDirectRun =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isDirectRun) {
   run().catch((error) => {
