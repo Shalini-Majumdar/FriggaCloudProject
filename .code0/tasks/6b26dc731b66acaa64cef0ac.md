@@ -10,7 +10,7 @@ Repositories: shalini-majumdar/friggacloudproject
 - [x] Add Vitest setup file and config
 - [x] Add JWT utility
 - [x] Add auth.service.js
-- [ ] Add requireAuth middleware
+- [x] Add requireAuth middleware
 - [ ] Add configurable in-memory rate limiter
 - [ ] Add auth controller, routes, and createApp(rateLimit) option
 - [ ] Add auth route tests
