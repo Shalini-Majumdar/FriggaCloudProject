@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import healthRoutes from './routes/health.routes.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
+import usersRoutes from './routes/users.routes.js';
 import productsRoutes from './routes/products.routes.js';
 import { createCartRoutes } from './routes/carts.routes.js';
 import { createCartItemsRoutes } from './routes/cartItems.routes.js';
@@ -22,6 +23,7 @@ export function createApp({ clientOrigin, rateLimit = false }) {
 
   app.use('/api', healthRoutes);
   app.use('/api', createAuthRoutes({ rateLimiter }));
+  app.use('/api', usersRoutes);
   app.use('/api', productsRoutes);
   app.use('/api', createCartRoutes());
   app.use('/api', createCartItemsRoutes());

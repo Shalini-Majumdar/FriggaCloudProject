@@ -163,8 +163,16 @@
 .itemActions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.4rem;
+}
+
+.waiting {
+  max-width: 11rem;
+  color: #775a12;
+  font-size: 0.82rem;
+  text-align: right;
 }
 
 .itemActions button {

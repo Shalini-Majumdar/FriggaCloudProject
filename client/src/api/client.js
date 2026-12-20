@@ -54,6 +54,10 @@ const apiBaseUrl = configuredApiUrl
     : `${configuredApiUrl}/api`
   : '/api';
 
+// Socket.IO reads a URL path as a namespace, so it needs the server address
+// without /api. Undefined means "same origin as the page".
+export const socketUrl = configuredApiUrl?.replace(/\/api$/, '') || undefined;
+
 const apiClient = axios.create({
   baseURL: apiBaseUrl,
 });

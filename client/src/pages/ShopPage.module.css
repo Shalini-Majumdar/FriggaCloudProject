@@ -75,6 +75,78 @@
   width: 100%;
 }
 
+.priceFilter {
+  margin-top: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.priceFilter h3 {
+  margin-bottom: 0.75rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pricePresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.pricePresets button {
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  border-color: #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 450;
+}
+
+.pricePresets button:hover:not(:disabled) {
+  border-color: var(--color-blue-dark);
+  background: #fff;
+}
+
+.pricePresets button[aria-pressed='true'] {
+  border-color: var(--color-blue-dark);
+  background: #eef2ff;
+  color: var(--color-blue-dark);
+}
+
+.priceRange {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.priceRange label {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.3rem;
+  margin: 0;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.priceRange input {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.6rem;
+  border-color: #cbd5e1;
+  border-radius: 0.4rem;
+}
+
+.priceRange > span {
+  padding-bottom: 0.5rem;
+  color: #94a3b8;
+}
+
 .results {
   min-width: 0;
 }
@@ -176,25 +248,8 @@
   color: #b42318;
 }
 
-.addForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem;
-  gap: 0.5rem;
+.cardBody button {
   margin-top: auto;
-}
-
-.addForm select {
-  min-width: 0;
-}
-
-.addForm input {
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-}
-
-.addForm button {
-  grid-column: 1 / -1;
 }
 
 .pagination {
@@ -222,7 +277,8 @@
     align-items: center;
   }
 
-  .filters h2 {
+  .filters h2,
+  .priceFilter {
     grid-column: 1 / -1;
   }
 }
@@ -241,7 +297,8 @@
     padding: 1rem;
   }
 
-  .filters h2 {
+  .filters h2,
+  .priceFilter {
     grid-column: auto;
   }
 

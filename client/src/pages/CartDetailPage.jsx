@@ -56,6 +56,9 @@ function ItemRow({ item, isOwnItem, onChangeQuantity, onApprove, onRemove }) {
       <span className={styles.itemTotal}>{formatMoney(lineTotal)}</span>
       <span className={styles.addedBy}>added by {item.addedBy?.name}</span>
       <span className={styles.itemActions}>
+        {item.status === 'pending' && isOwnItem && (
+          <span className={styles.waiting}>Waiting for another member to approve</span>
+        )}
         {item.status === 'pending' && !isOwnItem && (
           <button type="button" onClick={() => onApprove(item._id)}>
             Approve
@@ -79,6 +82,7 @@ export default function CartDetailPage() {
     cart,
     items,
     approvedTotalPaise,
+    pendingTotalPaise,
     meta,
     loading,
     error,
@@ -160,7 +164,9 @@ export default function CartDetailPage() {
 
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Shared cart</p>
+          <p className={styles.eyebrow}>
+            {cart.members.length > 1 ? 'Shared cart' : 'Personal cart'}
+          </p>
           <h1>{cart.name}</h1>
           {cart.description && <p className={styles.description}>{cart.description}</p>}
           <p className={styles.members}>Members: {cart.members.map((m) => m.name).join(', ')}</p>
@@ -248,6 +254,12 @@ export default function CartDetailPage() {
               />
             ))}
           </ul>
+        )}
+        {pendingItems.length > 0 && (
+          <div className={styles.totalRow}>
+            <span>Pending total</span>
+            <strong>{formatMoney(pendingTotalPaise)}</strong>
+          </div>
         )}
       </section>
 

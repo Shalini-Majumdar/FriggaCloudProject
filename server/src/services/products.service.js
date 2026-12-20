@@ -1,9 +1,6 @@
 import { Product } from '../models/Product.js';
 import { AppError } from '../utils/AppError.js';
-
-function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+import { escapeRegExp } from '../utils/escapeRegExp.js';
 
 const SORT_SPECS = {
   price_asc: { pricePaise: 1, _id: 1 },

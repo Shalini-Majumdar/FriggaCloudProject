@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import apiClient, { normalizeError } from './client.js';
 
 describe('normalizeError', () => {
@@ -70,5 +70,23 @@ describe('normalizeError', () => {
       message: 'Unable to reach the server',
       details: undefined,
     });
+  });
+});
+
+describe('socketUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ['http://localhost:4000/api', 'http://localhost:4000'],
+    ['http://localhost:4000', 'http://localhost:4000'],
+    ['', undefined],
+  ])('turns VITE_API_URL "%s" into %s', async (apiUrl, expected) => {
+    vi.resetModules();
+    vi.stubEnv('VITE_API_URL', apiUrl);
+    const { socketUrl } = await import('./client.js');
+    expect(socketUrl).toBe(expected);
   });
 });

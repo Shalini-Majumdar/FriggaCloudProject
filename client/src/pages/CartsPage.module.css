@@ -1,63 +1,193 @@
-.createForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  border: 1px solid #e6ebf2;
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: var(--shadow-card);
+.page {
+  max-width: 60rem;
+  margin: 0 auto;
 }
 
-.grid {
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.heading h1 {
+  margin-bottom: 0.3rem;
+  color: #000;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.heading p {
+  margin: 0;
+  color: #787878;
+  font-size: 1.1rem;
+  font-weight: 300;
+}
+
+.heading button {
+  min-height: 3rem;
+  flex: 0 0 auto;
+  padding-inline: 2.2rem;
+  background: #3b82f6;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.heading button:hover:not(:disabled) {
+  background: #166df9;
+}
+
+.list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .card {
-  padding: 1.25rem;
-  border: 1px solid #e6ebf2;
-  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
   background: #fff;
-  box-shadow: var(--shadow-card);
+  transition: box-shadow 300ms ease;
 }
 
-.card h3 {
-  margin-bottom: 0.65rem;
+.sharedCard {
+  border-color: #8bb8f4;
 }
 
-.card h3 a {
-  color: #17213a;
+.card:hover {
+  box-shadow: 0 10px 7px rgb(0 0 0 / 7%);
+}
+
+.cardTop {
+  display: flex;
+  min-height: 7.2rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.25rem;
+}
+
+.cardTop > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.card h2 a {
+  color: #000;
   text-decoration: none;
 }
 
-.card h3 a:hover {
-  color: var(--color-blue);
-}
-
 .card p {
-  color: var(--color-muted);
-  line-height: 1.5;
+  margin: 0;
+  color: #858688;
+  font-weight: 300;
 }
 
-.card p:last-of-type {
-  margin-bottom: 0.8rem;
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 0.3rem;
 }
 
-.card button {
-  background: #fff;
-  border-color: #e4a5a1;
-  color: #a5312b;
+.actions button {
+  display: grid;
+  min-height: 2.25rem;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
 }
 
-.card button:hover:not(:disabled) {
-  background: #fff3f2;
+.actions svg {
+  fill: currentcolor;
 }
 
-@media (max-width: 700px) {
-  .createForm {
-    grid-template-columns: 1fr;
+.actions .edit {
+  color: #2563eb;
+}
+
+.actions .edit:hover {
+  background: #dbeafe;
+}
+
+.actions .delete {
+  color: #f00;
+}
+
+.actions .delete:hover {
+  background: #ffd9d9;
+}
+
+.cardBottom {
+  display: flex;
+  min-height: 5.2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem clamp(1rem, 5vw, 3.5rem);
+  padding: 0.75rem 2.4rem 0.75rem 1.25rem;
+  border-top: 1px solid #ececec;
+}
+
+.total {
+  margin-right: auto;
+  color: #3b82f6;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.sharedStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #3b82f6;
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+.sharedStatus::before {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.members {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  list-style: none;
+}
+
+.members li {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-left: -0.9rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.82rem;
+}
+
+.card time {
+  color: #858688;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 520px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cardBottom {
+    padding-right: 1.25rem;
   }
 }

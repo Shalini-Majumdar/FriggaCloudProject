@@ -7,6 +7,7 @@ export function useCart(cartId) {
   const [cart, setCart] = useState(null);
   const [items, setItems] = useState([]);
   const [approvedTotalPaise, setApprovedTotalPaise] = useState(0);
+  const [pendingTotalPaise, setPendingTotalPaise] = useState(0);
   const [meta, setMeta] = useState({ version: 0, status: 'open', checkoutLock: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,6 +26,7 @@ export function useCart(cartId) {
   function applySnapshot(snapshot) {
     setItems(snapshot.items);
     setApprovedTotalPaise(snapshot.approvedTotalPaise);
+    setPendingTotalPaise(snapshot.pendingTotalPaise);
     setMeta({ version: snapshot.version, status: snapshot.status, checkoutLock: snapshot.checkoutLock });
   }
 
@@ -134,6 +136,7 @@ export function useCart(cartId) {
     cart,
     items,
     approvedTotalPaise,
+    pendingTotalPaise,
     meta,
     loading,
     error,

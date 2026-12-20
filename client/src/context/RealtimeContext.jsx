@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
+import { socketUrl } from '../api/client.js';
 import { useAuth } from './AuthContext.jsx';
 
 const RealtimeContext = createContext(null);
@@ -20,7 +21,7 @@ export function RealtimeProvider({ children }) {
       return undefined;
     }
 
-    const newSocket = io(import.meta.env.VITE_API_URL, { auth: { token } });
+    const newSocket = io(socketUrl, { auth: { token } });
     socketRef.current = newSocket;
     setSocket(newSocket);
     setConnectionStatus('connecting');

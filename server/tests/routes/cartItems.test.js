@@ -90,6 +90,33 @@ describe('cart item routes', () => {
     });
   });
 
+  describe('snapshot totals', () => {
+    it('moves an item from the pending total to the approved total on approval', async () => {
+      const cart = await createCart(user1.token);
+      const shared = await addMemberToCart(
+        cart._id,
+        cart.version,
+        'item-user2@example.com',
+        user1.token
+      );
+
+      const addRes = await request(app)
+        .post(`/api/carts/${cart._id}/items`)
+        .set(auth(user1.token))
+        .send({ productId: product._id, quantity: 2, expectedVersion: shared.version });
+      expect(addRes.body.data).toMatchObject({ approvedTotalPaise: 0, pendingTotalPaise: 10000 });
+
+      const approveRes = await request(app)
+        .post(`/api/carts/${cart._id}/items/${addRes.body.data.items[0]._id}/approve`)
+        .set(auth(user2.token))
+        .send({ expectedVersion: addRes.body.data.version });
+      expect(approveRes.body.data).toMatchObject({
+        approvedTotalPaise: 10000,
+        pendingTotalPaise: 0,
+      });
+    });
+  });
+
   describe('PATCH /api/carts/:cartId/items/:itemId/quantity', () => {
     it('rejects a decrement at quantity 1 with 400', async () => {
       const cart = await createCart(user1.token);

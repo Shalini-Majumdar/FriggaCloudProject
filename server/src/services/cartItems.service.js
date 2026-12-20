@@ -6,6 +6,12 @@ import { AppError } from '../utils/AppError.js';
 import { withVersionedCartMutation } from './cartConcurrency.js';
 import { emitCartUpdated, emitActivityCreated } from '../realtime/notifier.js';
 
+function totalForStatus(items, status) {
+  return items
+    .filter((item) => item.status === status)
+    .reduce((sum, item) => sum + item.quantity * item.productId.pricePaise, 0);
+}
+
 async function buildSnapshot(cartId, session) {
   const itemsQuery = CartItem.find({ cartId })
     .sort({ createdAt: 1 })
@@ -21,16 +27,13 @@ async function buildSnapshot(cartId, session) {
 
   const [items, cart] = await Promise.all([itemsQuery, cartQuery]);
 
-  const approvedTotalPaise = items
-    .filter((item) => item.status === 'approved')
-    .reduce((sum, item) => sum + item.quantity * item.productId.pricePaise, 0);
-
   return {
     version: cart.version,
     status: cart.status,
     checkoutLock: cart.checkoutLock,
     items,
-    approvedTotalPaise,
+    approvedTotalPaise: totalForStatus(items, 'approved'),
+    pendingTotalPaise: totalForStatus(items, 'pending'),
   };
 }
 
