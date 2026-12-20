@@ -1,0 +1,24 @@
+.container {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 1000;
+}
+
+.toast {
+  background: #333;
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+}
+
+.error {
+  background: #c0392b;
+}
+
+.info {
+  background: #333;
+}

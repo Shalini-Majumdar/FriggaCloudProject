@@ -1,3 +1,195 @@
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import apiClient from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../hooks/useCart.js';
+import { formatMoney } from '../utils/formatMoney.js';
+import Loading from '../components/Loading.jsx';
+import ErrorState from '../components/ErrorState.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import styles from './CartDetailPage.module.css';
+
+const ACTIVITY_PHRASES = {
+  cart_created: 'created the cart',
+  cart_renamed: 'renamed the cart',
+  member_added: 'added a member',
+  member_removed: 'removed a member',
+  item_added: 'added an item',
+  quantity_changed: 'changed a quantity',
+  item_approved: 'approved an item',
+  item_removed: 'removed an item',
+  checkout_started: 'started checkout',
+  order_paid: 'paid for an order',
+  order_failed: 'had a payment fail',
+  proposal_accepted: 'accepted a proposal',
+  proposal_rejected: 'rejected a proposal',
+};
+
+function describeActivity(activity) {
+  const who = activity.actorId?.name ?? 'Someone';
+  const what = ACTIVITY_PHRASES[activity.type] ?? activity.type;
+  return `${who} ${what}`;
+}
+
+function ItemRow({ item, isOwnItem, onChangeQuantity, onApprove, onRemove }) {
+  const lineTotal = item.quantity * item.productId.pricePaise;
+
+  return (
+    <li className={styles.itemRow}>
+      {item.productId.imageUrl && <img src={item.productId.imageUrl} alt={item.productId.name} />}
+      <span>{item.productId.name}</span>
+      <span>{formatMoney(item.productId.pricePaise)}</span>
+      <span className={styles.quantityControls}>
+        <button
+          type="button"
+          disabled={item.quantity <= 1}
+          onClick={() => onChangeQuantity(item._id, -1)}
+        >
+          -
+        </button>
+        {item.quantity}
+        <button type="button" onClick={() => onChangeQuantity(item._id, 1)}>
+          +
+        </button>
+      </span>
+      <span>{formatMoney(lineTotal)}</span>
+      <span>added by {item.addedBy?.name}</span>
+      {item.status === 'pending' && !isOwnItem && (
+        <button type="button" onClick={() => onApprove(item._id)}>
+          Approve
+        </button>
+      )}
+      <button type="button" onClick={() => onRemove(item._id)}>
+        {item.status === 'pending' ? 'Reject' : 'Remove'}
+      </button>
+    </li>
+  );
+}
+
 export default function CartDetailPage() {
-  return <p>Cart details — coming soon.</p>;
+  const { cartId } = useParams();
+  const { user } = useAuth();
+  const {
+    cart,
+    items,
+    approvedTotalPaise,
+    loading,
+    error,
+    changeQuantity,
+    approveItem,
+    removeItem,
+    renameCart,
+    addMember,
+  } = useCart(cartId);
+
+  const [activity, setActivity] = useState([]);
+  const [renameName, setRenameName] = useState('');
+  const [memberEmail, setMemberEmail] = useState('');
+
+  useEffect(() => {
+    if (cart) setRenameName(cart.name);
+  }, [cart?.name]);
+
+  useEffect(() => {
+    apiClient.get(`/carts/${cartId}/activity`, { params: { limit: 20 } }).then((data) => {
+      setActivity(data.activity);
+    });
+  }, [cartId, items]);
+
+  if (loading) return <Loading />;
+  if (error) return <ErrorState error={error} />;
+  if (!cart) return null;
+
+  const isOwner = String(cart.ownerId) === String(user?._id);
+  const approvedItems = items.filter((item) => item.status === 'approved');
+  const pendingItems = items.filter((item) => item.status === 'pending');
+
+  async function handleRename(event) {
+    event.preventDefault();
+    await renameCart({ name: renameName });
+  }
+
+  async function handleAddMember(event) {
+    event.preventDefault();
+    await addMember(memberEmail);
+    setMemberEmail('');
+  }
+
+  return (
+    <div>
+      {cart.status === 'checking_out' && cart.checkoutLock && (
+        <div className={styles.banner}>
+          {cart.checkoutLock.userId === user?._id
+            ? 'You are checking out…'
+            : 'Someone is checking out this cart…'}
+        </div>
+      )}
+
+      <h1>{cart.name}</h1>
+      {cart.description && <p>{cart.description}</p>}
+      <p>Members: {cart.members.map((m) => m.name).join(', ')}</p>
+
+      {isOwner && (
+        <>
+          <form onSubmit={handleRename}>
+            <input value={renameName} onChange={(event) => setRenameName(event.target.value)} />
+            <button type="submit">Rename</button>
+          </form>
+          <form onSubmit={handleAddMember}>
+            <input
+              type="email"
+              placeholder="Add member by email"
+              value={memberEmail}
+              onChange={(event) => setMemberEmail(event.target.value)}
+            />
+            <button type="submit">Add member</button>
+          </form>
+        </>
+      )}
+
+      <h2>Approved</h2>
+      {approvedItems.length === 0 ? (
+        <EmptyState message="No approved items yet." />
+      ) : (
+        <ul>
+          {approvedItems.map((item) => (
+            <ItemRow
+              key={item._id}
+              item={item}
+              isOwnItem={item.addedBy?._id === user?._id}
+              onChangeQuantity={changeQuantity}
+              onApprove={approveItem}
+              onRemove={removeItem}
+            />
+          ))}
+        </ul>
+      )}
+      <p>Approved total: {formatMoney(approvedTotalPaise)}</p>
+
+      <h2>Pending</h2>
+      {pendingItems.length === 0 ? (
+        <EmptyState message="No pending items." />
+      ) : (
+        <ul>
+          {pendingItems.map((item) => (
+            <ItemRow
+              key={item._id}
+              item={item}
+              isOwnItem={item.addedBy?._id === user?._id}
+              onChangeQuantity={changeQuantity}
+              onApprove={approveItem}
+              onRemove={removeItem}
+            />
+          ))}
+        </ul>
+      )}
+
+      <h2>Activity</h2>
+      <ul>
+        {activity.map((entry) => (
+          <li key={entry._id}>{describeActivity(entry)}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }

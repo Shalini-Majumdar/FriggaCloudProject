@@ -8,7 +8,9 @@ import { withVersionedCartMutation } from './cartConcurrency.js';
 async function buildSnapshot(cartId, session) {
   const itemsQuery = CartItem.find({ cartId })
     .sort({ createdAt: 1 })
-    .populate('productId', 'name pricePaise imageUrl');
+    .populate('productId', 'name pricePaise imageUrl')
+    .populate('addedBy', 'name')
+    .populate('approvedBy', 'name');
   const cartQuery = Cart.findById(cartId);
 
   if (session) {
@@ -22,7 +24,13 @@ async function buildSnapshot(cartId, session) {
     .filter((item) => item.status === 'approved')
     .reduce((sum, item) => sum + item.quantity * item.productId.pricePaise, 0);
 
-  return { version: cart.version, items, approvedTotalPaise };
+  return {
+    version: cart.version,
+    status: cart.status,
+    checkoutLock: cart.checkoutLock,
+    items,
+    approvedTotalPaise,
+  };
 }
 
 export async function listItems(cartId) {
@@ -148,5 +156,8 @@ export async function removeItem(cart, userId, itemId, { expectedVersion }) {
 }
 
 export async function listActivity(cartId, limit) {
-  return Activity.find({ cartId }).sort({ createdAt: -1 }).limit(limit);
+  return Activity.find({ cartId })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .populate('actorId', 'name');
 }

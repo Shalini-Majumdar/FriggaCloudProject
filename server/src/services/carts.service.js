@@ -22,6 +22,23 @@ export function isOwner(cart, userId) {
   return cart.ownerId.equals(userId);
 }
 
+export async function withMemberNames(cart) {
+  const users = await User.find(
+    { _id: { $in: cart.members.map((member) => member.userId) } },
+    'name'
+  );
+  const nameById = new Map(users.map((user) => [String(user._id), user.name]));
+
+  const plainCart = cart.toObject ? cart.toObject() : cart;
+  return {
+    ...plainCart,
+    members: plainCart.members.map((member) => ({
+      ...member,
+      name: nameById.get(String(member.userId)),
+    })),
+  };
+}
+
 export async function createCart({ ownerId, name, description }) {
   const session = await mongoose.startSession();
   let cart;

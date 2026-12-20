@@ -11,7 +11,8 @@ export async function listMine(req, res) {
 }
 
 export async function getById(req, res) {
-  res.status(200).json({ success: true, data: { cart: req.cart } });
+  const cart = await cartsService.withMemberNames(req.cart);
+  res.status(200).json({ success: true, data: { cart } });
 }
 
 export async function rename(req, res) {
