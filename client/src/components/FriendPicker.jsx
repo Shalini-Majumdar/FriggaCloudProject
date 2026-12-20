@@ -49,7 +49,7 @@ export default function FriendPicker({ selected, onChange }) {
         <input
           id="friend-search"
           autoComplete="off"
-          placeholder="Search by name or email..."
+          placeholder="Search by name or full email..."
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           onKeyDown={(event) => {
@@ -72,7 +72,7 @@ export default function FriendPicker({ selected, onChange }) {
               onClick={() => toggle(friend)}
             >
               <strong>{friend.name}</strong>
-              <span>{friend.email}</span>
+              <span>{friend.maskedEmail}</span>
             </button>
           ))}
         </div>
@@ -81,7 +81,7 @@ export default function FriendPicker({ selected, onChange }) {
       {selected.length > 0 && (
         <ul className={styles.pills} aria-label="Selected friends">
           {selected.map((friend) => (
-            <li key={friend._id} title={friend.email}>
+            <li key={friend._id} title={friend.maskedEmail}>
               {friend.name}
               <button
                 type="button"

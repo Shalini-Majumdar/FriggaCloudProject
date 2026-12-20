@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { z } from 'zod';
 
 export const createCartSchema = z.object({
@@ -16,10 +17,19 @@ export const renameCartSchema = z
     path: ['name'],
   });
 
-export const addMemberSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  expectedVersion: z.number().int().nonnegative(),
-});
+export const addMemberSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email().optional(),
+    userId: z
+      .string()
+      .refine(mongoose.isValidObjectId, { message: 'userId must be a valid id' })
+      .optional(),
+    expectedVersion: z.number().int().nonnegative(),
+  })
+  .refine((data) => (data.email === undefined) !== (data.userId === undefined), {
+    message: 'Provide either email or userId',
+    path: ['email'],
+  });
 
 export const removeMemberSchema = z.object({
   expectedVersion: z.number().int().nonnegative(),

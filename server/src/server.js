@@ -4,6 +4,8 @@ import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
 import { createSocketServer } from './realtime/socket.js';
 
+const AUTH_RATE_LIMIT = { windowMs: 15 * 60 * 1000, max: 20 };
+
 let config;
 try {
   config = loadEnv();
@@ -12,7 +14,11 @@ try {
   process.exit(1);
 }
 
-const app = createApp({ clientOrigin: config.CLIENT_ORIGIN });
+const app = createApp({
+  clientOrigin: config.CLIENT_ORIGIN,
+  rateLimit: AUTH_RATE_LIMIT,
+  trustProxyHops: config.TRUST_PROXY_HOPS,
+});
 const server = http.createServer(app);
 createSocketServer(server, { clientOrigin: config.CLIENT_ORIGIN });
 

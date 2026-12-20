@@ -190,14 +190,14 @@ export async function renameCart(cart, userId, { name, description, expectedVers
   return result.cart;
 }
 
-export async function addMember(cart, userId, { email, expectedVersion }) {
+export async function addMember(cart, userId, { email, userId: newMemberId, expectedVersion }) {
   if (!isOwner(cart, userId)) {
     throw new AppError(403, 'FORBIDDEN', 'Only the owner can add members');
   }
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne(newMemberId ? { _id: newMemberId } : { email });
   if (!user) {
-    throw new AppError(404, 'NOT_FOUND', 'No user with that email');
+    throw new AppError(404, 'NOT_FOUND', newMemberId ? 'User not found' : 'No user with that email');
   }
 
   const alreadyMember = cart.members.some((member) => member.userId.equals(user._id));
@@ -217,7 +217,7 @@ export async function addMember(cart, userId, { email, expectedVersion }) {
     }
 
     const [activity] = await Activity.create(
-      [{ cartId: cart._id, actorId: userId, type: 'member_added', details: { userId: user._id, email } }],
+      [{ cartId: cart._id, actorId: userId, type: 'member_added', details: { userId: user._id } }],
       { session }
     );
 

@@ -116,7 +116,7 @@ export default function CartsPage() {
     }
     for (const friend of added) {
       const data = await apiClient.post(`/carts/${cart._id}/members`, {
-        email: friend.email,
+        userId: friend._id,
         expectedVersion: version,
       });
       version = data.cart.version;

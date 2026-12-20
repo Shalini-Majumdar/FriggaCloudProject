@@ -38,12 +38,21 @@ describe('GET /api/users', () => {
       .set({ Authorization: `Bearer ${token}` });
   }
 
-  it('matches name or email and returns only id, name and email', async () => {
+  it('matches part of a name and returns only id, name and a masked email', async () => {
     const res = await search('SOH');
 
     expect(res.status).toBe(200);
-    expect(res.body.data.users.map((user) => user.name)).toEqual(['Priya', 'Sohini']);
-    expect(Object.keys(res.body.data.users[0]).sort()).toEqual(['_id', 'email', 'name']);
+    expect(res.body.data.users).toEqual([
+      { _id: expect.any(String), name: 'Sohini', maskedEmail: 'f•••@example.com' },
+    ]);
+  });
+
+  it('matches an email only when it is typed in full', async () => {
+    const full = await search('Sohan@Example.com');
+    expect(full.body.data.users.map((user) => user.name)).toEqual(['Priya']);
+
+    const partial = await search('sohan@');
+    expect(partial.body.data.users).toEqual([]);
   });
 
   it('never returns the caller', async () => {

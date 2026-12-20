@@ -12,8 +12,9 @@ import { createOrdersRoutes } from './routes/orders.routes.js';
 import { createRateLimiter, noRateLimit } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
-export function createApp({ clientOrigin, rateLimit = false }) {
+export function createApp({ clientOrigin, rateLimit = false, trustProxyHops = 0 }) {
   const app = express();
+  app.set('trust proxy', trustProxyHops);
 
   app.use(helmet());
   app.use(cors({ origin: clientOrigin }));

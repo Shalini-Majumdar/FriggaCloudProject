@@ -54,7 +54,7 @@ async function renderPage() {
 
 async function pickCara() {
   fireEvent.change(screen.getByLabelText('Add Friends'), { target: { value: 'ca' } });
-  fireEvent.click(await screen.findByRole('button', { name: /cara@example.com/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /c•••@example.com/ }));
 }
 
 describe('CartsPage', () => {
@@ -62,7 +62,7 @@ describe('CartsPage', () => {
     apiClientMock.get.mockImplementation((path) =>
       Promise.resolve(
         path === '/users'
-          ? { users: [{ _id: 'cara', name: 'Cara', email: 'cara@example.com' }] }
+          ? { users: [{ _id: 'cara', name: 'Cara', maskedEmail: 'c•••@example.com' }] }
           : { carts }
       )
     );
@@ -99,7 +99,7 @@ describe('CartsPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(apiClientMock.post.mock.calls).toEqual([
       ['/carts', { name: 'Weekend', description: undefined }],
-      ['/carts/new/members', { email: 'cara@example.com', expectedVersion: 0 }],
+      ['/carts/new/members', { userId: 'cara', expectedVersion: 0 }],
     ]);
   });
 
@@ -126,7 +126,7 @@ describe('CartsPage', () => {
       data: { expectedVersion: 5 },
     });
     expect(apiClientMock.post).toHaveBeenCalledWith('/carts/trip/members', {
-      email: 'cara@example.com',
+      userId: 'cara',
       expectedVersion: 6,
     });
   });

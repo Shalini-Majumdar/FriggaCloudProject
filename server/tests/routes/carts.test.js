@@ -207,6 +207,44 @@ describe('cart routes', () => {
       expect(nowVisible.status).toBe(200);
     });
 
+    it('adds a member by user id without exposing their email in the activity log', async () => {
+      const createRes = await request(app)
+        .post('/api/carts')
+        .set(auth(user1.token))
+        .send({ name: 'Groceries' });
+      const { _id: cartId, version } = createRes.body.data.cart;
+
+      const res = await request(app)
+        .post(`/api/carts/${cartId}/members`)
+        .set(auth(user1.token))
+        .send({ userId: user2.user._id, expectedVersion: version });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.cart.members[1].userId).toBe(user2.user._id);
+
+      const activity = await Activity.findOne({ cartId, type: 'member_added' }).lean();
+      expect(Object.keys(activity.details)).toEqual(['userId']);
+    });
+
+    it.each([
+      ['neither email nor user id', {}],
+      ['both', { email: 'user2@example.com', userId: '507f1f77bcf86cd799439011' }],
+      ['a malformed user id', { userId: 'nope' }],
+    ])('rejects adding a member with %s', async (_label, body) => {
+      const createRes = await request(app)
+        .post('/api/carts')
+        .set(auth(user1.token))
+        .send({ name: 'Groceries' });
+      const { _id: cartId, version } = createRes.body.data.cart;
+
+      const res = await request(app)
+        .post(`/api/carts/${cartId}/members`)
+        .set(auth(user1.token))
+        .send({ ...body, expectedVersion: version });
+
+      expect(res.status).toBe(400);
+    });
+
     it('rejects adding an unknown email with 404', async () => {
       const createRes = await request(app)
         .post('/api/carts')
