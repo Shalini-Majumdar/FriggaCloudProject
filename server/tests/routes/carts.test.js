@@ -303,7 +303,15 @@ describe('cart routes', () => {
       await Order.create({
         cartId,
         placedBy: user1.user._id,
-        items: [{ productId: product._id, name: 'Rice', unitPricePaise: 5000, quantity: 1 }],
+        items: [
+          {
+            productId: product._id,
+            addedBy: user1.user._id,
+            name: 'Rice',
+            unitPricePaise: 5000,
+            quantity: 1,
+          },
+        ],
         totalPaise: 5000,
         idempotencyKey: 'test-key-1',
       });

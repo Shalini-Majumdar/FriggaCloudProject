@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import apiClient from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../hooks/useCart.js';
 import { useCartRealtime } from '../hooks/useCartRealtime.js';
 import { formatMoney } from '../utils/formatMoney.js';
@@ -69,7 +70,10 @@ function ItemRow({ item, isOwnItem, onChangeQuantity, onApprove, onRemove }) {
 
 export default function CartDetailPage() {
   const { cartId } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
+  const { addToast } = useToast();
+  const [checkingOut, setCheckingOut] = useState(false);
   const {
     cart,
     items,
@@ -128,6 +132,21 @@ export default function CartDetailPage() {
     setMemberEmail('');
   }
 
+  async function handleCheckout() {
+    setCheckingOut(true);
+    try {
+      const data = await apiClient.post(`/carts/${cartId}/checkout`, {
+        expectedVersion: meta.version,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      navigate(`/orders/${data.order._id}/pay`);
+    } catch (err) {
+      addToast(err.message ?? 'Could not start checkout', 'error');
+    } finally {
+      setCheckingOut(false);
+    }
+  }
+
   return (
     <div>
       {cart.status === 'checking_out' && cart.checkoutLock && (
@@ -184,6 +203,11 @@ export default function CartDetailPage() {
         </ul>
       )}
       <p>Approved total: {formatMoney(approvedTotalPaise)}</p>
+      {cart.status === 'open' && approvedItems.length > 0 && (
+        <button type="button" disabled={checkingOut} onClick={handleCheckout}>
+          Checkout
+        </button>
+      )}
 
       <h2>Pending</h2>
       {pendingItems.length === 0 ? (
