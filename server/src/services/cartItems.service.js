@@ -9,7 +9,7 @@ import { emitCartUpdated, emitActivityCreated } from '../realtime/notifier.js';
 async function buildSnapshot(cartId, session) {
   const itemsQuery = CartItem.find({ cartId })
     .sort({ createdAt: 1 })
-    .populate('productId', 'name pricePaise imageUrl')
+    .populate('productId', 'name pricePaise')
     .populate('addedBy', 'name')
     .populate('approvedBy', 'name');
   const cartQuery = Cart.findById(cartId);

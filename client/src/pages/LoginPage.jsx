@@ -50,17 +50,31 @@ export default function LoginPage() {
 
   return (
     <div className={styles.container}>
-      <h1>Log in</h1>
+      <h1>Welcome back</h1>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" value={form.email} onChange={handleChange} />
+        <label className={styles.visuallyHidden} htmlFor="email">
+          Email address
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="Email address"
+          value={form.email}
+          onChange={handleChange}
+        />
         {fieldErrors.email && <p className={styles.error}>{fieldErrors.email}</p>}
 
-        <label htmlFor="password">Password</label>
+        <label className={styles.visuallyHidden} htmlFor="password">
+          Password
+        </label>
         <input
           id="password"
           name="password"
           type="password"
+          autoComplete="current-password"
+          placeholder="Password"
           value={form.password}
           onChange={handleChange}
         />
@@ -69,11 +83,11 @@ export default function LoginPage() {
         {serverError && <p className={styles.error}>{serverError.message}</p>}
 
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Logging in…' : 'Log in'}
+          {submitting ? 'Logging in…' : 'Log In'}
         </button>
       </form>
-      <p>
-        Need an account? <Link to="/register">Register</Link>
+      <p className={styles.footer}>
+        Don’t have an account? <Link to="/register">Sign Up!</Link>
       </p>
     </div>
   );

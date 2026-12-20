@@ -5,6 +5,7 @@ import { formatMoney } from '../utils/formatMoney.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import styles from './OrdersPage.module.css';
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -24,12 +25,18 @@ export default function OrdersPage() {
   if (orders.length === 0) return <EmptyState message="No orders yet." />;
 
   return (
-    <div>
+    <div className={styles.page}>
       <h1>Orders</h1>
-      <ul>
+      <ul className={styles.list}>
         {orders.map((order) => (
-          <li key={order._id}>
-            <Link to={order.status === 'pending_payment' ? `/orders/${order._id}/pay` : `/orders/${order._id}`}>
+          <li className={styles.card} key={order._id}>
+            <Link
+              to={
+                order.status === 'pending_payment'
+                  ? `/orders/${order._id}/pay`
+                  : `/orders/${order._id}`
+              }
+            >
               {new Date(order.createdAt).toLocaleString()} — {order.status} —{' '}
               {formatMoney(order.totalPaise)}
             </Link>

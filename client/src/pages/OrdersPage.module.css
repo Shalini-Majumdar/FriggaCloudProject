@@ -1,0 +1,30 @@
+.page h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #e6ebf2;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.card a {
+  color: #263d75;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.card a:hover {
+  color: var(--color-blue);
+}

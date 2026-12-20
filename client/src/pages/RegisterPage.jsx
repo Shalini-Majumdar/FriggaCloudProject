@@ -52,28 +52,51 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className={styles.container}>
-      <h1>Register</h1>
+    <div className={`${styles.container} ${styles.register}`}>
+      <h1>Create Account</h1>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <label htmlFor="name">Name</label>
-        <input id="name" name="name" value={form.name} onChange={handleChange} />
+        <label className={styles.visuallyHidden} htmlFor="name">
+          Username
+        </label>
+        <input
+          id="name"
+          name="name"
+          autoComplete="name"
+          placeholder="Username"
+          value={form.name}
+          onChange={handleChange}
+        />
         {fieldErrors.name && <p className={styles.error}>{fieldErrors.name}</p>}
         {serverError?.details?.find?.((d) => d.path?.[0] === 'name') && (
           <p className={styles.error}>Invalid name</p>
         )}
 
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" value={form.email} onChange={handleChange} />
+        <label className={styles.visuallyHidden} htmlFor="email">
+          Email address
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="Email address"
+          value={form.email}
+          onChange={handleChange}
+        />
         {fieldErrors.email && <p className={styles.error}>{fieldErrors.email}</p>}
         {serverError?.code === 'EMAIL_TAKEN' && (
           <p className={styles.error}>{serverError.message}</p>
         )}
 
-        <label htmlFor="password">Password</label>
+        <label className={styles.visuallyHidden} htmlFor="password">
+          Password
+        </label>
         <input
           id="password"
           name="password"
           type="password"
+          autoComplete="new-password"
+          placeholder="Password"
           value={form.password}
           onChange={handleChange}
         />
@@ -84,11 +107,11 @@ export default function RegisterPage() {
         )}
 
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Creating account…' : 'Register'}
+          {submitting ? 'Creating account…' : 'Sign Up'}
         </button>
       </form>
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
+      <p className={styles.footer}>
+        <Link to="/login">Back to Login</Link>
       </p>
     </div>
   );

@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { formatMoney } from '../utils/formatMoney.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import styles from './OrderPayPage.module.css';
 
 export default function OrderPayPage() {
   const { orderId } = useParams();
@@ -40,31 +41,57 @@ export default function OrderPayPage() {
   if (!order) return null;
 
   return (
-    <div>
-      <h1>Pay for order</h1>
-      <ul>
-        {order.items.map((item) => (
-          <li key={`${item.productId}`}>
-            {item.name} × {item.quantity} — {formatMoney(item.unitPricePaise * item.quantity)}
-          </li>
-        ))}
-      </ul>
-      <p>
-        <strong>Total: {formatMoney(order.totalPaise)}</strong>
-      </p>
+    <div className={styles.page}>
+      <header className={styles.heading}>
+        <p className={styles.eyebrow}>Checkout</p>
+        <h1>Pay for order</h1>
+      </header>
 
-      {order.status === 'pending_payment' ? (
-        <div>
-          <button type="button" disabled={submitting} onClick={() => handlePay('success')}>
-            Pay (simulate success)
-          </button>
-          <button type="button" disabled={submitting} onClick={() => handlePay('failure')}>
-            Simulate failure
-          </button>
-        </div>
-      ) : (
-        <p>This order has already been decided ({order.status}).</p>
-      )}
+      <div className={styles.layout}>
+        <section className={styles.items}>
+          <h2>Order items</h2>
+          <ul>
+            {order.items.map((item) => (
+              <li key={`${item.productId}`}>
+                <span>
+                  {item.name} <span className={styles.quantity}>× {item.quantity}</span>
+                </span>
+                <strong>{formatMoney(item.unitPricePaise * item.quantity)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <aside className={styles.summary}>
+          <h2>Order summary</h2>
+          <div className={styles.total}>
+            <span>Total</span>
+            <strong>{formatMoney(order.totalPaise)}</strong>
+          </div>
+          {order.status === 'pending_payment' ? (
+            <div className={styles.paymentActions}>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handlePay('success')}
+              >
+                {submitting ? 'Processing…' : 'Pay (simulate success)'}
+              </button>
+              <button
+                className={styles.failureButton}
+                type="button"
+                disabled={submitting}
+                onClick={() => handlePay('failure')}
+              >
+                Simulate failure
+              </button>
+            </div>
+          ) : (
+            <p className={styles.decided}>This order has already been decided ({order.status}).</p>
+          )}
+          <p className={styles.note}>Payment is simulated; no payment details are collected.</p>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeError } from './client.js';
+import apiClient, { normalizeError } from './client.js';
 
 describe('normalizeError', () => {
   it('maps a server error envelope to {status, code, message, details}', () => {
@@ -49,6 +49,15 @@ describe('normalizeError', () => {
       code: 'UNKNOWN_ERROR',
       message: 'Something went wrong',
       details: undefined,
+    });
+  });
+
+  describe('API client URL', () => {
+    it('sends auth requests to the API namespace', () => {
+      expect(apiClient.getUri({ url: '/auth/register' })).toBe(
+        `${apiClient.defaults.baseURL}/auth/register`
+      );
+      expect(apiClient.defaults.baseURL.endsWith('/api')).toBe(true);
     });
   });
 

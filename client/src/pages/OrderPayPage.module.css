@@ -1,0 +1,105 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.heading h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.eyebrow {
+  margin-bottom: 0.4rem;
+  color: var(--color-blue);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.items,
+.summary {
+  padding: clamp(1.15rem, 2.5vw, 1.75rem);
+  border: 1px solid #e6ebf2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.items h2,
+.summary h2 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.items ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.items li strong {
+  white-space: nowrap;
+}
+
+.quantity {
+  color: var(--color-muted);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-top: 1px solid #e5eaf1;
+  font-size: 1.2rem;
+}
+
+.total strong {
+  font-size: 1.35rem;
+}
+
+.paymentActions {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.failureButton {
+  border-color: var(--color-border);
+  background: #fff;
+  color: #3e4b63;
+}
+
+.failureButton:hover:not(:disabled) {
+  background: #f3f5f8;
+}
+
+.note,
+.decided {
+  margin: 0.9rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

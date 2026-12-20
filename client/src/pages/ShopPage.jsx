@@ -124,91 +124,127 @@ export default function ShopPage() {
   }, [search, category, minPrice, maxPrice, sort, page]);
 
   return (
-    <div>
-      <h1>Shop</h1>
-      <div className={styles.filters}>
-        <input
-          placeholder="Search products"
-          value={searchInput}
-          onChange={(event) => {
-            setSearchInput(event.target.value);
-            setPage(1);
-          }}
-        />
-        <select
-          value={category}
-          onChange={(event) => {
-            setCategory(event.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">All categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
-        <input
-          type="number"
-          placeholder="Min price (paise)"
-          value={minPrice}
-          onChange={(event) => {
-            setMinPrice(event.target.value);
-            setPage(1);
-          }}
-        />
-        <input
-          type="number"
-          placeholder="Max price (paise)"
-          value={maxPrice}
-          onChange={(event) => {
-            setMaxPrice(event.target.value);
-            setPage(1);
-          }}
-        />
-        <select value={sort} onChange={(event) => setSort(event.target.value)}>
-          {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className={styles.page}>
+      <header className={styles.heading}>
+        <h1>Shop for your group</h1>
+      </header>
 
-      {loading && <Loading />}
-      {error && !loading && <ErrorState error={error} />}
-      {!loading && !error && result.items.length === 0 && (
-        <EmptyState message="No products match your filters." />
-      )}
+      <label className={styles.searchLabel} htmlFor="product-search">
+        Search products
+      </label>
+      <input
+        id="product-search"
+        className={styles.search}
+        type="search"
+        placeholder="Search products..."
+        value={searchInput}
+        onChange={(event) => {
+          setSearchInput(event.target.value);
+          setPage(1);
+        }}
+      />
 
-      {!loading && !error && result.items.length > 0 && (
-        <>
-          <div className={styles.grid}>
-            {result.items.map((product) => (
-              <div key={product._id} className={styles.card}>
-                {product.imageUrl && <img src={product.imageUrl} alt={product.name} />}
-                <h3>{product.name}</h3>
-                <p>{product.category}</p>
-                <p>{formatMoney(product.pricePaise)}</p>
-                {product.stock === 0 && <p className={styles.badge}>Out of stock</p>}
-                {product.stock === 1 && <p className={styles.badge}>Only 1 left</p>}
-                <AddToCartForm product={product} carts={carts} />
-              </div>
+      <div className={styles.catalog}>
+        <aside className={styles.filters} aria-label="Product filters">
+          <h2>Filters</h2>
+          <label htmlFor="category-filter">Category</label>
+          <select
+            id="category-filter"
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
             ))}
+          </select>
+
+          <label htmlFor="min-price">Minimum price (paise)</label>
+          <input
+            id="min-price"
+            type="number"
+            min="0"
+            placeholder="No minimum"
+            value={minPrice}
+            onChange={(event) => {
+              setMinPrice(event.target.value);
+              setPage(1);
+            }}
+          />
+
+          <label htmlFor="max-price">Maximum price (paise)</label>
+          <input
+            id="max-price"
+            type="number"
+            min="0"
+            placeholder="No maximum"
+            value={maxPrice}
+            onChange={(event) => {
+              setMaxPrice(event.target.value);
+              setPage(1);
+            }}
+          />
+        </aside>
+
+        <section className={styles.results} aria-label="Products">
+          <div className={styles.resultsHeader}>
+            <p>
+              <strong>{result.total}</strong> products
+            </p>
+            <label className={styles.sortControl} htmlFor="sort-products">
+              Sort by
+              <select id="sort-products" value={sort} onChange={(event) => setSort(event.target.value)}>
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
-          <div className={styles.pagination}>
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </button>
-            <span>Page {page}</span>
-            <button disabled={page * 20 >= result.total} onClick={() => setPage((p) => p + 1)}>
-              Next
-            </button>
-          </div>
-        </>
-      )}
+          {loading && <Loading />}
+          {error && !loading && <ErrorState error={error} />}
+          {!loading && !error && result.items.length === 0 && (
+            <EmptyState message="No products match your filters." />
+          )}
+
+          {!loading && !error && result.items.length > 0 && (
+            <>
+              <div className={styles.grid}>
+                {result.items.map((product) => (
+                  <article key={product._id} className={styles.card}>
+                    <div className={styles.cardBody}>
+                      <p className={styles.category}>{product.category}</p>
+                      <h3>{product.name}</h3>
+                      <p className={styles.price}>{formatMoney(product.pricePaise)}</p>
+                      <p className={product.stock === 0 ? styles.outOfStock : styles.stock}>
+                        {product.stock === 0 ? 'Out of stock (0 left)' : `${product.stock} left`}
+                      </p>
+                      <AddToCartForm product={product} carts={carts} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className={styles.pagination}>
+                <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                  Previous
+                </button>
+                <span>Page {page}</span>
+                <button disabled={page * 20 >= result.total} onClick={() => setPage((p) => p + 1)}>
+                  Next
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

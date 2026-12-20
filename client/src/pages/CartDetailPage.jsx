@@ -38,9 +38,8 @@ function ItemRow({ item, isOwnItem, onChangeQuantity, onApprove, onRemove }) {
 
   return (
     <li className={styles.itemRow}>
-      {item.productId.imageUrl && <img src={item.productId.imageUrl} alt={item.productId.name} />}
-      <span>{item.productId.name}</span>
-      <span>{formatMoney(item.productId.pricePaise)}</span>
+      <span className={styles.itemName}>{item.productId.name}</span>
+      <span className={styles.itemPrice}>{formatMoney(item.productId.pricePaise)}</span>
       <span className={styles.quantityControls}>
         <button
           type="button"
@@ -54,16 +53,18 @@ function ItemRow({ item, isOwnItem, onChangeQuantity, onApprove, onRemove }) {
           +
         </button>
       </span>
-      <span>{formatMoney(lineTotal)}</span>
-      <span>added by {item.addedBy?.name}</span>
-      {item.status === 'pending' && !isOwnItem && (
-        <button type="button" onClick={() => onApprove(item._id)}>
-          Approve
+      <span className={styles.itemTotal}>{formatMoney(lineTotal)}</span>
+      <span className={styles.addedBy}>added by {item.addedBy?.name}</span>
+      <span className={styles.itemActions}>
+        {item.status === 'pending' && !isOwnItem && (
+          <button type="button" onClick={() => onApprove(item._id)}>
+            Approve
+          </button>
+        )}
+        <button type="button" onClick={() => onRemove(item._id)}>
+          {item.status === 'pending' ? 'Reject' : 'Remove'}
         </button>
-      )}
-      <button type="button" onClick={() => onRemove(item._id)}>
-        {item.status === 'pending' ? 'Reject' : 'Remove'}
-      </button>
+      </span>
     </li>
   );
 }
@@ -148,7 +149,7 @@ export default function CartDetailPage() {
   }
 
   return (
-    <div>
+    <div className={styles.page}>
       {cart.status === 'checking_out' && cart.checkoutLock && (
         <div className={styles.banner}>
           {cart.checkoutLock.userId === user?._id
@@ -157,23 +158,28 @@ export default function CartDetailPage() {
         </div>
       )}
 
-      <h1>{cart.name}</h1>
-      {cart.description && <p>{cart.description}</p>}
-      <p>Members: {cart.members.map((m) => m.name).join(', ')}</p>
-      <p className={styles.presenceBar}>
-        <span className={`${styles.connectionDot} ${styles[connectionStatus]}`} />
-        {connectionStatus === 'connected'
-          ? `Live — viewing now: ${viewers.map((v) => v.name).join(', ') || 'just you'}`
-          : 'Reconnecting…'}
-      </p>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>Shared cart</p>
+          <h1>{cart.name}</h1>
+          {cart.description && <p className={styles.description}>{cart.description}</p>}
+          <p className={styles.members}>Members: {cart.members.map((m) => m.name).join(', ')}</p>
+          <p className={styles.presenceBar}>
+            <span className={`${styles.connectionDot} ${styles[connectionStatus]}`} />
+            {connectionStatus === 'connected'
+              ? `Live — viewing now: ${viewers.map((v) => v.name).join(', ') || 'just you'}`
+              : 'Reconnecting…'}
+          </p>
+        </div>
+      </header>
 
       {isOwner && (
-        <>
-          <form onSubmit={handleRename}>
+        <div className={styles.manageForms}>
+          <form className={styles.manageForm} onSubmit={handleRename}>
             <input value={renameName} onChange={(event) => setRenameName(event.target.value)} />
             <button type="submit">Rename</button>
           </form>
-          <form onSubmit={handleAddMember}>
+          <form className={styles.manageForm} onSubmit={handleAddMember}>
             <input
               type="email"
               placeholder="Add member by email"
@@ -182,57 +188,77 @@ export default function CartDetailPage() {
             />
             <button type="submit">Add member</button>
           </form>
-        </>
+        </div>
       )}
 
-      <h2>Approved</h2>
-      {approvedItems.length === 0 ? (
-        <EmptyState message="No approved items yet." />
-      ) : (
-        <ul>
-          {approvedItems.map((item) => (
-            <ItemRow
-              key={item._id}
-              item={item}
-              isOwnItem={item.addedBy?._id === user?._id}
-              onChangeQuantity={changeQuantity}
-              onApprove={approveItem}
-              onRemove={removeItem}
-            />
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <h2>Approved</h2>
+          <span>{approvedItems.length} item(s)</span>
+        </div>
+        {approvedItems.length === 0 ? (
+          <EmptyState message="No approved items yet." />
+        ) : (
+          <ul className={styles.itemList}>
+            {approvedItems.map((item) => (
+              <ItemRow
+                key={item._id}
+                item={item}
+                isOwnItem={item.addedBy?._id === user?._id}
+                onChangeQuantity={changeQuantity}
+                onApprove={approveItem}
+                onRemove={removeItem}
+              />
+            ))}
+          </ul>
+        )}
+        <div className={styles.totalRow}>
+          <span>Approved total</span>
+          <strong>{formatMoney(approvedTotalPaise)}</strong>
+        </div>
+        {cart.status === 'open' && approvedItems.length > 0 && (
+          <button
+            className={styles.checkoutButton}
+            type="button"
+            disabled={checkingOut}
+            onClick={handleCheckout}
+          >
+            {checkingOut ? 'Starting checkout…' : 'Checkout'}
+          </button>
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <h2>Pending</h2>
+          <span>{pendingItems.length} item(s)</span>
+        </div>
+        {pendingItems.length === 0 ? (
+          <EmptyState message="No pending items." />
+        ) : (
+          <ul className={styles.itemList}>
+            {pendingItems.map((item) => (
+              <ItemRow
+                key={item._id}
+                item={item}
+                isOwnItem={item.addedBy?._id === user?._id}
+                onChangeQuantity={changeQuantity}
+                onApprove={approveItem}
+                onRemove={removeItem}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Activity</h2>
+        <ul className={styles.activityList}>
+          {activity.map((entry) => (
+            <li key={entry._id}>{describeActivity(entry)}</li>
           ))}
         </ul>
-      )}
-      <p>Approved total: {formatMoney(approvedTotalPaise)}</p>
-      {cart.status === 'open' && approvedItems.length > 0 && (
-        <button type="button" disabled={checkingOut} onClick={handleCheckout}>
-          Checkout
-        </button>
-      )}
-
-      <h2>Pending</h2>
-      {pendingItems.length === 0 ? (
-        <EmptyState message="No pending items." />
-      ) : (
-        <ul>
-          {pendingItems.map((item) => (
-            <ItemRow
-              key={item._id}
-              item={item}
-              isOwnItem={item.addedBy?._id === user?._id}
-              onChangeQuantity={changeQuantity}
-              onApprove={approveItem}
-              onRemove={removeItem}
-            />
-          ))}
-        </ul>
-      )}
-
-      <h2>Activity</h2>
-      <ul>
-        {activity.map((entry) => (
-          <li key={entry._id}>{describeActivity(entry)}</li>
-        ))}
-      </ul>
+      </section>
     </div>
   );
 }

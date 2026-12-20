@@ -1,17 +1,63 @@
 .createForm {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #e6ebf2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--shadow-card);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
 }
 
 .card {
-  border: 1px solid #ddd;
-  border-radius: 0.25rem;
-  padding: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #e6ebf2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.card h3 {
+  margin-bottom: 0.65rem;
+}
+
+.card h3 a {
+  color: #17213a;
+  text-decoration: none;
+}
+
+.card h3 a:hover {
+  color: var(--color-blue);
+}
+
+.card p {
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.card p:last-of-type {
+  margin-bottom: 0.8rem;
+}
+
+.card button {
+  background: #fff;
+  border-color: #e4a5a1;
+  color: #a5312b;
+}
+
+.card button:hover:not(:disabled) {
+  background: #fff3f2;
+}
+
+@media (max-width: 700px) {
+  .createForm {
+    grid-template-columns: 1fr;
+  }
 }
