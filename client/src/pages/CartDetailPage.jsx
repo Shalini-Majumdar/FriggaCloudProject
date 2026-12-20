@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import apiClient from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../hooks/useCart.js';
+import { useCartRealtime } from '../hooks/useCartRealtime.js';
 import { formatMoney } from '../utils/formatMoney.js';
 import Loading from '../components/Loading.jsx';
 import ErrorState from '../components/ErrorState.jsx';
@@ -73,6 +74,7 @@ export default function CartDetailPage() {
     cart,
     items,
     approvedTotalPaise,
+    meta,
     loading,
     error,
     changeQuantity,
@@ -80,11 +82,22 @@ export default function CartDetailPage() {
     removeItem,
     renameCart,
     addMember,
+    refetchCart,
+    refetchItems,
   } = useCart(cartId);
 
   const [activity, setActivity] = useState([]);
   const [renameName, setRenameName] = useState('');
   const [memberEmail, setMemberEmail] = useState('');
+
+  const { viewers, connectionStatus } = useCartRealtime(cartId, {
+    version: meta.version,
+    onStaleUpdate: () => {
+      refetchCart();
+      refetchItems();
+    },
+    onActivity: (entry) => setActivity((prev) => [entry, ...prev]),
+  });
 
   useEffect(() => {
     if (cart) setRenameName(cart.name);
@@ -128,6 +141,12 @@ export default function CartDetailPage() {
       <h1>{cart.name}</h1>
       {cart.description && <p>{cart.description}</p>}
       <p>Members: {cart.members.map((m) => m.name).join(', ')}</p>
+      <p className={styles.presenceBar}>
+        <span className={`${styles.connectionDot} ${styles[connectionStatus]}`} />
+        {connectionStatus === 'connected'
+          ? `Live — viewing now: ${viewers.map((v) => v.name).join(', ') || 'just you'}`
+          : 'Reconnecting…'}
+      </p>
 
       {isOwner && (
         <>

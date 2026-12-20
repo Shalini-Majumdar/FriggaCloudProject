@@ -4,6 +4,7 @@ import { Product } from '../models/Product.js';
 import { Activity } from '../models/Activity.js';
 import { AppError } from '../utils/AppError.js';
 import { withVersionedCartMutation } from './cartConcurrency.js';
+import { emitCartUpdated, emitActivityCreated } from '../realtime/notifier.js';
 
 async function buildSnapshot(cartId, session) {
   const itemsQuery = CartItem.find({ cartId })
@@ -33,6 +34,12 @@ async function buildSnapshot(cartId, session) {
   };
 }
 
+function notifyAfterCommit(cartId, { snapshot, activity }) {
+  emitCartUpdated({ cartId, snapshot });
+  emitActivityCreated({ cartId, activity });
+  return snapshot;
+}
+
 export async function listItems(cartId) {
   return buildSnapshot(cartId);
 }
@@ -50,7 +57,7 @@ export async function addItem(cart, userId, { productId, quantity, expectedVersi
     setOnInsert.approvedBy = userId;
   }
 
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+  const result = await withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
     await CartItem.findOneAndUpdate(
       { cartId: cart._id, productId },
       {
@@ -60,17 +67,19 @@ export async function addItem(cart, userId, { productId, quantity, expectedVersi
       { upsert: true, session }
     );
 
-    await Activity.create(
+    const [activity] = await Activity.create(
       [{ cartId: cart._id, actorId: userId, type: 'item_added', details: { productId, quantity } }],
       { session }
     );
 
-    return buildSnapshot(cart._id, session);
+    return { snapshot: await buildSnapshot(cart._id, session), activity };
   });
+
+  return notifyAfterCommit(cart._id, result);
 }
 
 export async function changeQuantity(cart, userId, itemId, { delta, expectedVersion }) {
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+  const result = await withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
     const filter = { _id: itemId, cartId: cart._id };
     if (delta === -1) {
       filter.quantity = { $gt: 1 };
@@ -90,17 +99,19 @@ export async function changeQuantity(cart, userId, itemId, { delta, expectedVers
       throw new AppError(400, 'QUANTITY_TOO_LOW', 'Quantity cannot go below 1');
     }
 
-    await Activity.create(
+    const [activity] = await Activity.create(
       [{ cartId: cart._id, actorId: userId, type: 'quantity_changed', details: { itemId, delta } }],
       { session }
     );
 
-    return buildSnapshot(cart._id, session);
+    return { snapshot: await buildSnapshot(cart._id, session), activity };
   });
+
+  return notifyAfterCommit(cart._id, result);
 }
 
 export async function approveItem(cart, userId, itemId, { expectedVersion }) {
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+  const result = await withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
     const updatedItem = await CartItem.findOneAndUpdate(
       { _id: itemId, cartId: cart._id, status: 'pending', addedBy: { $ne: userId } },
       { $set: { status: 'approved', approvedBy: userId } },
@@ -122,24 +133,26 @@ export async function approveItem(cart, userId, itemId, { expectedVersion }) {
       throw new AppError(409, 'CONFLICT', 'Unable to approve item');
     }
 
-    await Activity.create(
+    const [activity] = await Activity.create(
       [{ cartId: cart._id, actorId: userId, type: 'item_approved', details: { itemId } }],
       { session }
     );
 
-    return buildSnapshot(cart._id, session);
+    return { snapshot: await buildSnapshot(cart._id, session), activity };
   });
+
+  return notifyAfterCommit(cart._id, result);
 }
 
 export async function removeItem(cart, userId, itemId, { expectedVersion }) {
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+  const result = await withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
     const deleted = await CartItem.findOneAndDelete({ _id: itemId, cartId: cart._id }, { session });
 
     if (!deleted) {
       throw new AppError(404, 'NOT_FOUND', 'Item not found');
     }
 
-    await Activity.create(
+    const [activity] = await Activity.create(
       [
         {
           cartId: cart._id,
@@ -151,8 +164,10 @@ export async function removeItem(cart, userId, itemId, { expectedVersion }) {
       { session }
     );
 
-    return buildSnapshot(cart._id, session);
+    return { snapshot: await buildSnapshot(cart._id, session), activity };
   });
+
+  return notifyAfterCommit(cart._id, result);
 }
 
 export async function listActivity(cartId, limit) {

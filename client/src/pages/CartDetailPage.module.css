@@ -24,3 +24,31 @@
   align-items: center;
   gap: 0.25rem;
 }
+
+.presenceBar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: #555;
+}
+
+.connectionDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #999;
+  display: inline-block;
+}
+
+.connected {
+  background: #2ecc71;
+}
+
+.connecting {
+  background: #f1c40f;
+}
+
+.disconnected {
+  background: #c0392b;
+}

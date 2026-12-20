@@ -7,6 +7,11 @@ import { Activity } from '../models/Activity.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { withVersionedCartMutation } from './cartConcurrency.js';
+import { emitCartUpdated, emitActivityCreated, emitMemberRemoved } from '../realtime/notifier.js';
+
+function cartUpdateSnapshot(cart) {
+  return { version: cart.version, status: cart.status, checkoutLock: cart.checkoutLock };
+}
 
 export async function getCartForMember(cartId, userId) {
   const cart = await Cart.findById(cartId);
@@ -161,20 +166,28 @@ export async function renameCart(cart, userId, { name, description, expectedVers
   if (name !== undefined) set.name = name;
   if (description !== undefined) set.description = description;
 
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session, cart: updatedCart }) => {
-    const result = await Cart.findOneAndUpdate(
-      { _id: cart._id },
-      { $set: set },
-      { new: true, session }
-    );
+  const result = await withVersionedCartMutation(
+    cart,
+    expectedVersion,
+    async ({ session, cart: updatedCart }) => {
+      const renamed = await Cart.findOneAndUpdate(
+        { _id: cart._id },
+        { $set: set },
+        { new: true, session }
+      );
 
-    await Activity.create(
-      [{ cartId: cart._id, actorId: userId, type: 'cart_renamed', details: set }],
-      { session }
-    );
+      const [activity] = await Activity.create(
+        [{ cartId: cart._id, actorId: userId, type: 'cart_renamed', details: set }],
+        { session }
+      );
 
-    return result ?? updatedCart;
-  });
+      return { cart: renamed ?? updatedCart, activity };
+    }
+  );
+
+  emitCartUpdated({ cartId: cart._id, snapshot: cartUpdateSnapshot(result.cart) });
+  emitActivityCreated({ cartId: cart._id, activity: result.activity });
+  return result.cart;
 }
 
 export async function addMember(cart, userId, { email, expectedVersion }) {
@@ -192,7 +205,7 @@ export async function addMember(cart, userId, { email, expectedVersion }) {
     throw new AppError(409, 'MEMBER_EXISTS', 'User is already a member of this cart');
   }
 
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
+  const result = await withVersionedCartMutation(cart, expectedVersion, async ({ session }) => {
     const updated = await Cart.findOneAndUpdate(
       { _id: cart._id, 'members.userId': { $ne: user._id } },
       { $push: { members: { userId: user._id, role: 'member' } } },
@@ -203,13 +216,17 @@ export async function addMember(cart, userId, { email, expectedVersion }) {
       throw new AppError(409, 'MEMBER_EXISTS', 'User is already a member of this cart');
     }
 
-    await Activity.create(
+    const [activity] = await Activity.create(
       [{ cartId: cart._id, actorId: userId, type: 'member_added', details: { userId: user._id, email } }],
       { session }
     );
 
-    return updated;
+    return { cart: updated, activity };
   });
+
+  emitCartUpdated({ cartId: cart._id, snapshot: cartUpdateSnapshot(result.cart) });
+  emitActivityCreated({ cartId: cart._id, activity: result.activity });
+  return result.cart;
 }
 
 export async function removeMember(cart, userId, targetUserId, { expectedVersion }) {
@@ -229,20 +246,29 @@ export async function removeMember(cart, userId, targetUserId, { expectedVersion
     throw new AppError(404, 'NOT_FOUND', 'That user is not a member of this cart');
   }
 
-  return withVersionedCartMutation(cart, expectedVersion, async ({ session, cart: updatedCart }) => {
-    const result = await Cart.findOneAndUpdate(
-      { _id: cart._id },
-      { $pull: { members: { userId: targetUserId } } },
-      { new: true, session }
-    );
+  const result = await withVersionedCartMutation(
+    cart,
+    expectedVersion,
+    async ({ session, cart: updatedCart }) => {
+      const pulled = await Cart.findOneAndUpdate(
+        { _id: cart._id },
+        { $pull: { members: { userId: targetUserId } } },
+        { new: true, session }
+      );
 
-    await Activity.create(
-      [{ cartId: cart._id, actorId: userId, type: 'member_removed', details: { userId: targetUserId } }],
-      { session }
-    );
+      const [activity] = await Activity.create(
+        [{ cartId: cart._id, actorId: userId, type: 'member_removed', details: { userId: targetUserId } }],
+        { session }
+      );
 
-    return result ?? updatedCart;
-  });
+      return { cart: pulled ?? updatedCart, activity };
+    }
+  );
+
+  emitCartUpdated({ cartId: cart._id, snapshot: cartUpdateSnapshot(result.cart) });
+  emitActivityCreated({ cartId: cart._id, activity: result.activity });
+  await emitMemberRemoved({ cartId: cart._id, userId: targetUserId });
+  return result.cart;
 }
 
 export async function deleteCart(cart, userId) {

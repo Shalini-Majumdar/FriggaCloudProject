@@ -2,6 +2,7 @@ import http from 'http';
 import mongoose from 'mongoose';
 import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
+import { createSocketServer } from './realtime/socket.js';
 
 let config;
 try {
@@ -13,6 +14,7 @@ try {
 
 const app = createApp({ clientOrigin: config.CLIENT_ORIGIN });
 const server = http.createServer(app);
+createSocketServer(server, { clientOrigin: config.CLIENT_ORIGIN });
 
 async function start() {
   try {
